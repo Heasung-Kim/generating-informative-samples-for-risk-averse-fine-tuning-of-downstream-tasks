@@ -1,0 +1,59 @@
+# @package _global_
+# conf/task/h2c.yaml
+
+
+learning_rate: 0.1         
+fine_tuning_learning_rate: 0.1
+batch_size: 100            
+beta: 0.99
+epochs: 1000
+fine_tuning_epochs: 1000
+
+dataset_name: h2c
+objective: regression
+algorithm_name: is_cvar
+n_samples: 100
+timesteps: 100
+
+device_str: cuda:0
+random_seed: 1234
+
+
+load_base_score: false
+train_base_score: false
+
+pretrain_task_model: false
+visualization: false
+
+results_root: outputs_h2c_100
+
+
+data_shape: [2]
+
+score_model:
+  _target_: src.ramis.models.score_functions.gaussian_mixture.GaussianMixtureDenoisingModel
+  num_steps: 100
+  device: ${device_str}
+
+objective_model:
+  _target_: src.ramis.models.task_models.polynomial_regressor.PolynomialRegressor
+  degree: 2
+
+pretrain_loss_function:
+  _target_: src.ramis.losses.base.MSELoss
+
+importance_sampling_weight_function:
+  _target_: src.ramis.losses.base.ISMSELoss
+  scale_factor: 1.0
+  bias: 5e-4
+  pow: 1.0
+
+
+pretrained_model_name: "pretrained_model_seed_${random_seed}"
+model_name: "${algorithm_name}_${objective}_beta_${beta}_seed_${random_seed}_pow_${importance_sampling_weight_function.pow}_bias_${importance_sampling_weight_function.bias}"
+
+generative_model_dataset_filename: "none" # "test_dataset_test.npy" # null, can be None 
+pretrain_dataset_filename: "pretrain_dataset_seed_${random_seed}.npy"
+
+base_dataset_filename: "base_dataset_seed_${random_seed}.npy"
+importance_dataset_filename: "importance_dataset_seed_${random_seed}_pow_${importance_sampling_weight_function.pow}_bias_${importance_sampling_weight_function.bias}.npy"

@@ -1,0 +1,5 @@
+# conf/config.yaml
+
+defaults:
+  - _self_
+  - task: h2c        
